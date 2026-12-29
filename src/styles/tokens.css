@@ -1,0 +1,17 @@
+/* Theme colors, fonts, and brutalist geometry tokens */
+:root {
+  --purple: #7B2CFF;
+  --pink: #FF3EA5;
+  --lime: #B6FF3B;
+  --blue: #2F5BFF;
+  --black: #111111;
+  --cream: #FFF8E7;
+
+  --font-heading: 'Bungee', sans-serif;
+  --font-sticker: 'Shrikhand', cursive;
+  --font-body: 'Space Grotesk', sans-serif;
+
+  --border: 4px solid var(--black);
+  --shadow: 6px 6px 0 var(--black);
+  --shadow-sm: 4px 4px 0 var(--black);
+}

@@ -1,0 +1,428 @@
+/* Base reset and brutalist layout styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--black);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+button,
+.btn {
+  font-family: var(--font-heading);
+  letter-spacing: 0.02em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+a {
+  color: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 32px 0 48px;
+}
+
+/* Header & Navigation */
+.site-header {
+  background-color: var(--purple);
+  color: var(--cream);
+  border-bottom: var(--border);
+  padding: 16px 0;
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-link {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.brand-title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--lime);
+  text-shadow: 3px 3px 0 var(--black);
+}
+
+.tagline {
+  font-family: var(--font-sticker);
+  font-size: 0.95rem;
+  color: var(--cream);
+  margin: 2px 0 0;
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  display: inline-block;
+  padding: 8px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  text-decoration: none;
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background-color: var(--lime);
+  transform: translate(-2px, -2px);
+}
+
+/* Footer */
+.site-footer {
+  background-color: var(--black);
+  color: var(--cream);
+  border-top: var(--border);
+  padding: 18px 0;
+  font-size: 0.9rem;
+}
+
+/* Brutalist Cards & Surface Colors */
+.brutal-card {
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  background-color: var(--cream);
+  color: var(--black);
+}
+
+.bg-cream {
+  background-color: var(--cream);
+}
+
+.bg-purple {
+  background-color: var(--purple);
+  color: var(--cream);
+}
+
+.bg-pink {
+  background-color: var(--pink);
+  color: var(--black);
+}
+
+.bg-lime {
+  background-color: var(--lime);
+  color: var(--black);
+}
+
+.bg-blue {
+  background-color: var(--blue);
+  color: var(--cream);
+}
+
+/* Stickers */
+.sticker {
+  display: inline-block;
+  font-family: var(--font-sticker);
+  font-size: 0.95rem;
+  padding: 4px 12px;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  background-color: var(--lime);
+  color: var(--black);
+}
+
+.sticker-pink {
+  background-color: var(--pink);
+}
+
+.sticker-blue {
+  background-color: var(--blue);
+  color: var(--cream);
+}
+
+.sticker-tilt {
+  transform: rotate(-2deg);
+}
+
+/* Buttons & Inputs */
+.btn {
+  display: inline-block;
+  cursor: pointer;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  background-color: var(--lime);
+  color: var(--black);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:hover {
+  transform: translate(-2px, -2px);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn-pink {
+  background-color: var(--pink);
+}
+
+.btn-blue {
+  background-color: var(--blue);
+  color: var(--cream);
+}
+
+.btn-cream {
+  background-color: var(--cream);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--border);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* Layout Grids & Spacing */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.badge-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  border: var(--border);
+  background-color: var(--cream);
+  color: var(--black);
+}
+
+.progress-track {
+  width: 100%;
+  height: 24px;
+  background-color: var(--cream);
+  border: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--lime);
+  border-right: var(--border);
+}
+
+/* Identi-Tea form & Sherlock Skills styles */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.skill-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-pill {
+  cursor: pointer;
+  padding: 6px 12px;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--border);
+  box-shadow: 3px 3px 0 var(--black);
+}
+
+.skill-pill:hover {
+  transform: translate(-1px, -1px);
+}
+
+.skill-pill.selected {
+  background-color: var(--lime);
+}
+
+.student-sticker-card {
+  position: relative;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  color: var(--black);
+}
+
+.student-sticker-card.tilt-left {
+  transform: rotate(-1deg);
+}
+
+.student-sticker-card.tilt-right {
+  transform: rotate(1deg);
+}
+
+.student-sticker-card:hover {
+  transform: rotate(0deg) translate(-2px, -2px);
+}
+
+.skill-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.skill-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background-color: var(--cream);
+  color: var(--black);
+  border: 3px solid var(--black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-sticker-card.tilt-left,
+  .student-sticker-card.tilt-right,
+  .student-sticker-card:hover {
+    transform: none;
+  }
+
+  .match-bar-fill {
+    transition: none;
+  }
+}
+
+/* Chunky Match-o-Meter progress bar */
+.match-meter {
+  margin-top: 14px;
+  padding: 12px;
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--border);
+}
+
+.match-meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+}
+
+.match-bar-track {
+  width: 100%;
+  height: 28px;
+  background-color: var(--cream);
+  border: var(--border);
+  box-shadow: 3px 3px 0 var(--black);
+  overflow: hidden;
+}
+
+.match-bar-fill {
+  height: 100%;
+  background-color: var(--lime);
+  border-right: var(--border);
+  transition: width 0.25s ease;
+}
+
+.match-bar-fill.is-empty,
+.match-bar-fill.is-full {
+  border-right: none;
+}
+
+.skill-chip.matched {
+  background-color: var(--lime);
+}
