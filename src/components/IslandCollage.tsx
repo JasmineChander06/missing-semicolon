@@ -30,7 +30,7 @@ export function IslandCollage() {
   }
 
   return (
-    <section className="island-stage" aria-label="The Missing Semicolon Island">
+    <section className="island-stage" aria-label="The Missing Semicolon Campus">
       {/* Animated sky layer: clouds, paper plane, and sleepy semicolon moon */}
       <div className="sky-layer" aria-hidden="true">
         {/* Sleepy Semicolon Moon */}
@@ -151,7 +151,7 @@ export function IslandCollage() {
 
       {/* Title & Tagline */}
       <div className="island-hero-text">
-        <h1 className="island-title">The Missing Semicolon</h1>
+        <h1 className="island-title">Who&apos;s your missing piece?</h1>
         <p className="island-tagline">Find the one your team is missing.</p>
       </div>
 

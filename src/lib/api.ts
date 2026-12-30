@@ -1,7 +1,6 @@
 import { Amplify } from 'aws-amplify';
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../amplify/data/resource';
-import { ISLAND_ZONES, IslandZone, QUESTS, Quest } from '../data/islandData';
 import {
   CardAccent,
   Project,
@@ -18,7 +17,6 @@ const MY_PROFILE_ID_KEY = 'tms_my_profile_id_v1';
 const PROJECTS_KEY = 'tms_projects_v1';
 const VOTES_KEY = 'tms_votes_v1';
 const JOIN_REQUESTS_KEY = 'tms_join_requests_v1';
-const QUESTS_KEY = 'tms_completed_quests';
 
 const ACCENTS: CardAccent[] = ['lime', 'pink', 'blue', 'cream'];
 const VALID_SKILLS = new Set<string>(SKILLS);
@@ -212,7 +210,7 @@ export async function getProjects(): Promise<Project[]> {
         requiredSkills: toSkillList(item.requiredSkills),
         deadline: asText(item.deadline),
         ownerId: asText(item.ownerId),
-        ownerName: asText(item.ownerName, 'Island Builder'),
+        ownerName: asText(item.ownerName, 'Campus Builder'),
         accent: ACCENTS[idx % ACCENTS.length],
       }));
     } catch {
@@ -395,26 +393,4 @@ export async function sendJoinRequest(
   };
   writeLocal(JOIN_REQUESTS_KEY, [...requests, created]);
   return created;
-}
-
-// Static island zones & bug quests helpers
-export function getIslandZones(): IslandZone[] {
-  return ISLAND_ZONES;
-}
-
-export function getQuests(): Quest[] {
-  return QUESTS;
-}
-
-export function getCompletedQuestIds(): string[] {
-  return readLocal<string[]>(QUESTS_KEY, ['q1']);
-}
-
-export function toggleCompletedQuest(id: string): string[] {
-  const current = getCompletedQuestIds();
-  const next = current.includes(id)
-    ? current.filter((item) => item !== id)
-    : [...current, id];
-  writeLocal(QUESTS_KEY, next);
-  return next;
 }

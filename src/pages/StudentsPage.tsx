@@ -48,7 +48,7 @@ export function StudentsPage() {
           <h2>Serendipity Spinner</h2>
           <Sticker text="Random Teammate" variant="lime" tilt />
         </div>
-        <p>Feeling indecisive? Spin to reveal a random student on the island.</p>
+        <p>Feeling indecisive? Spin to reveal a random student on campus.</p>
         <div className="btn-row">
           <button
             type="button"

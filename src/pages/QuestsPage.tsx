@@ -3,28 +3,21 @@ import { Link } from 'react-router-dom';
 import { BrutalCard } from '../components/BrutalCard';
 import { Grapevine } from '../components/Grapevine';
 import { Sticker } from '../components/Sticker';
-import { Quest } from '../data/islandData';
 import { Project, SKILLS, Skill, Student } from '../data/sample';
 import {
   JoinRequestRecord,
   VoteRecord,
   addProject,
   castVote,
-  getCompletedQuestIds,
   getJoinRequests,
   getMyProfile,
   getProjects,
-  getQuests,
   getStudents,
   getVotes,
   sendJoinRequest,
-  toggleCompletedQuest,
 } from '../lib/api';
 import { formatDeadlineCountdown } from '../lib/countdown';
 import { calculateMatchPercent, getGapSkills } from '../lib/match';
-
-type DifficultyFilter = 'All' | Quest['difficulty'];
-const DIFFICULTIES: DifficultyFilter[] = ['All', 'Starter', 'Mid', 'Boss'];
 
 // The Quest Board: projects, Knock Knock, Gaposaurus, Applause-o-Tron, Tick-Tock Shock
 export function QuestsPage() {
@@ -41,10 +34,6 @@ export function QuestsPage() {
   const [requiredSkills, setRequiredSkills] = useState<Skill[]>([]);
   const [deadline, setDeadline] = useState('');
   const [postedNotice, setPostedNotice] = useState(false);
-
-  const quests = getQuests();
-  const [completedIds, setCompletedIds] = useState<string[]>(getCompletedQuestIds);
-  const [difficulty, setDifficulty] = useState<DifficultyFilter>('All');
 
   useEffect(() => {
     getMyProfile().then(setMyProfile);
@@ -119,20 +108,7 @@ export function QuestsPage() {
     }
   }
 
-  function handleToggleQuest(id: string) {
-    setCompletedIds(toggleCompletedQuest(id));
-  }
-
   const studentsById = new Map(students.map((s) => [s.id, s]));
-
-  const visibleQuests =
-    difficulty === 'All'
-      ? quests
-      : quests.filter((quest) => quest.difficulty === difficulty);
-
-  const earnedXp = quests
-    .filter((q) => completedIds.includes(q.id))
-    .reduce((sum, q) => sum + q.xp, 0);
 
   return (
     <div className="stack">
@@ -276,14 +252,12 @@ export function QuestsPage() {
                 : 'match-bar-fill';
           const isMine = myProfile?.id === project.ownerId;
 
-          // Deduplicate votes by profileId (one vote per profile per project)
           const uniqueVoterIds = new Set(
             votes.filter((v) => v.projectId === project.id).map((v) => v.profileId),
           );
           const voteCount = uniqueVoterIds.size;
           const hasVoted = myProfile ? uniqueVoterIds.has(myProfile.id) : false;
 
-          // Knock Knock join requests for this project (deduplicated by profileId)
           const seenKnockers = new Set<string>();
           const projectKnocks = joinRequests.filter((r) => {
             if (r.projectId !== project.id || seenKnockers.has(r.profileId)) {
@@ -296,7 +270,6 @@ export function QuestsPage() {
             ? seenKnockers.has(myProfile.id)
             : false;
 
-          // Gaposaurus: required skills not covered by owner or knockers
           const ownerSkills = studentsById.get(project.ownerId)?.skills ?? [];
           const knockerSkillLists = projectKnocks.map(
             (req) => studentsById.get(req.profileId)?.skills ?? [],
@@ -307,7 +280,6 @@ export function QuestsPage() {
             knockerSkillLists,
           );
 
-          // Tick-Tock Shock countdown
           const countdown = formatDeadlineCountdown(project.deadline, nowMs);
 
           return (
@@ -348,7 +320,6 @@ export function QuestsPage() {
                 )}
               </div>
 
-              {/* Match-o-Meter */}
               <div className="match-meter">
                 <div className="match-meter-header">
                   <span>Match-o-Meter</span>
@@ -369,9 +340,10 @@ export function QuestsPage() {
                 </div>
               </div>
 
-              {/* Gaposaurus */}
               <div className="quest-subbox">
-                <div className="quest-subbox-title">Gaposaurus (Uncovered Skills)</div>
+                <div className="quest-subbox-title">
+                  Gaposaurus (Uncovered Skills)
+                </div>
                 {project.requiredSkills.length === 0 ? (
                   <p className="quest-subbox-note">No required skills listed.</p>
                 ) : gapSkills.length === 0 ? (
@@ -387,7 +359,6 @@ export function QuestsPage() {
                 )}
               </div>
 
-              {/* Applause-o-Tron */}
               <div className="quest-subbox">
                 <div className="meta-row" style={{ marginBottom: 0 }}>
                   <span className="quest-subbox-title">Applause-o-Tron</span>
@@ -408,7 +379,6 @@ export function QuestsPage() {
                 </div>
               </div>
 
-              {/* Knock Knock */}
               <div className="quest-subbox">
                 <div className="meta-row">
                   <span className="quest-subbox-title">
@@ -465,56 +435,6 @@ export function QuestsPage() {
                   </ul>
                 )}
               </div>
-            </BrutalCard>
-          );
-        })}
-      </div>
-
-      {/* Island Bug Quests */}
-      <BrutalCard accent="pink">
-        <div className="meta-row">
-          <h2>Island Bug Quests</h2>
-          <Sticker text={`${earnedXp} XP Earned`} variant="lime" tilt />
-        </div>
-        <p>
-          Bonus coding challenges across Syntax Cove, Loop Lagoon, and Type
-          Volcano.
-        </p>
-        <div className="btn-row">
-          {DIFFICULTIES.map((level) => (
-            <button
-              key={level}
-              type="button"
-              onClick={() => setDifficulty(level)}
-              className={difficulty === level ? 'btn btn-blue' : 'btn btn-cream'}
-            >
-              {level}
-            </button>
-          ))}
-        </div>
-      </BrutalCard>
-
-      <div className="grid-2">
-        {visibleQuests.map((quest) => {
-          const isDone = completedIds.includes(quest.id);
-          return (
-            <BrutalCard key={quest.id} accent={isDone ? 'lime' : 'cream'}>
-              <div className="meta-row">
-                <Sticker text={quest.difficulty} variant="blue" />
-                <Sticker text={`${quest.xp} XP`} variant="pink" />
-              </div>
-              <h3>{quest.title}</h3>
-              <p>
-                <strong>Zone:</strong> {quest.zone}
-              </p>
-              <p>{quest.summary}</p>
-              <button
-                type="button"
-                onClick={() => handleToggleQuest(quest.id)}
-                className={isDone ? 'btn btn-cream' : 'btn'}
-              >
-                {isDone ? 'Completed (Undo)' : 'Mark Complete'}
-              </button>
             </BrutalCard>
           );
         })}

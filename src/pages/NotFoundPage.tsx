@@ -8,15 +8,15 @@ export function NotFoundPage() {
     <BrutalCard accent="pink">
       <div className="meta-row">
         <Sticker text="Error 404" variant="lime" tilt />
-        <Sticker text="SyntaxError: Unexpected Island" variant="blue" />
+        <Sticker text="SyntaxError: Unexpected Route" variant="blue" />
       </div>
       <h2>404 — Semicolon Not Found;</h2>
       <p>
-        This dock drifted off the map. Head back to the main island to keep
+        This page drifted off campus. Head back to the main campus page to keep
         exploring.
       </p>
       <Link to="/" className="btn">
-        Back to Island
+        Back to Campus
       </Link>
     </BrutalCard>
   );

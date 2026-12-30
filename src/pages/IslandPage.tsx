@@ -5,22 +5,43 @@ import { Grapevine } from '../components/Grapevine';
 import { IslandCollage } from '../components/IslandCollage';
 import { Sticker } from '../components/Sticker';
 import { Project } from '../data/sample';
-import {
-  getCompletedQuestIds,
-  getIslandZones,
-  getProjects,
-  getQuests,
-  getStudents,
-} from '../lib/api';
+import { getProjects, getStudents } from '../lib/api';
 import '../styles/island.css';
 
-// Home page featuring the whimsical brutalist Island collage and The Grapevine ticker
+const HOW_IT_WORKS = [
+  {
+    step: 'STEP 01',
+    title: 'Show your skills',
+    description:
+      'Brew your Identi-Tea card with your branch, year, and top skills so teammates can spot what you bring.',
+    to: '/profile',
+    cta: 'Open Profile',
+    accent: 'lime' as const,
+  },
+  {
+    step: 'STEP 02',
+    title: 'Post your idea',
+    description:
+      'Put your project on The Quest Board with required skills and a deadline, and see who matches.',
+    to: '/quests',
+    cta: 'Open Quests',
+    accent: 'pink' as const,
+  },
+  {
+    step: 'STEP 03',
+    title: 'Find your teammate',
+    description:
+      'Search Sherlock Skills, spin the Serendipity Spinner, or Knock Knock on a campus project to join.',
+    to: '/students',
+    cta: 'Browse Students',
+    accent: 'blue' as const,
+  },
+];
+
+// Home page featuring The Grapevine, Campus hero collage, and How it works
 export function IslandPage() {
   const [studentCount, setStudentCount] = useState(8);
   const [projects, setProjects] = useState<Project[]>([]);
-  const completedCount = getCompletedQuestIds().length;
-  const questCount = getQuests().length;
-  const zones = getIslandZones();
 
   useEffect(() => {
     getStudents().then((students) => setStudentCount(students.length));
@@ -28,23 +49,20 @@ export function IslandPage() {
   }, []);
 
   return (
-    <div className="stack">
+    <div className="stack home-page">
       <Grapevine projects={projects} />
 
       <IslandCollage />
 
       <BrutalCard accent="cream">
         <div className="meta-row">
-          <Sticker text="Campus Quest Board" variant="lime" tilt />
-          <Sticker
-            text={`${completedCount}/${questCount} Quests Done`}
-            variant="pink"
-          />
+          <Sticker text="IIIT Kota Campus" variant="lime" tilt />
+          <Sticker text={`${studentCount} Active Students`} variant="pink" />
         </div>
-        <h2>Explore the Island</h2>
+        <h2>Explore the Campus</h2>
         <p>
           Click the IIIT KOTA building above to meet {studentCount} campus
-          builders, or jump straight into coding quests across the island.
+          builders, or browse open projects waiting for the right teammate.
         </p>
         <div className="btn-row">
           <Link to="/students" className="btn btn-pink">
@@ -57,17 +75,17 @@ export function IslandPage() {
       </BrutalCard>
 
       <section className="stack">
-        <h2>Island Zones</h2>
+        <h2>How it works</h2>
         <div className="grid-3">
-          {zones.map((zone) => (
-            <BrutalCard key={zone.id} accent={zone.accent}>
+          {HOW_IT_WORKS.map((item) => (
+            <BrutalCard key={item.step} accent={item.accent}>
               <div className="meta-row">
-                <Sticker text={zone.badge} variant="lime" />
+                <Sticker text={item.step} variant="lime" />
               </div>
-              <h3>{zone.name}</h3>
-              <p>{zone.description}</p>
-              <Link to="/quests" className="btn btn-cream">
-                Explore Quests
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <Link to={item.to} className="btn btn-cream">
+                {item.cta}
               </Link>
             </BrutalCard>
           ))}

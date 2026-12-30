@@ -3,12 +3,7 @@ import { Link } from 'react-router-dom';
 import { BrutalCard } from '../components/BrutalCard';
 import { Sticker } from '../components/Sticker';
 import { BRANCHES, SKILLS, Skill, Student, YEARS } from '../data/sample';
-import {
-  getCompletedQuestIds,
-  getMyProfile,
-  getQuests,
-  saveMyProfile,
-} from '../lib/api';
+import { getMyProfile, saveMyProfile } from '../lib/api';
 
 // Identi-Tea profile creator/editor backed by Amplify Data or localStorage
 export function ProfilePage() {
@@ -33,13 +28,6 @@ export function ProfilePage() {
       }
     });
   }, []);
-
-  const quests = getQuests();
-  const completedIds = getCompletedQuestIds();
-  const totalXp = quests
-    .filter((q) => completedIds.includes(q.id))
-    .reduce((sum, q) => sum + q.xp, 0);
-  const maxXp = quests.reduce((sum, q) => sum + q.xp, 0);
 
   function toggleSkill(skill: Skill) {
     setSavedNotice(false);
@@ -73,14 +61,11 @@ export function ProfilePage() {
       <BrutalCard accent="blue">
         <div className="meta-row">
           <h2>Identi-Tea</h2>
-          <div className="btn-row">
-            <Sticker
-              text={savedProfile ? 'My Profile Saved' : 'New Explorer'}
-              variant="lime"
-              tilt
-            />
-            <Sticker text={`${totalXp} / ${maxXp} XP`} variant="pink" />
-          </div>
+          <Sticker
+            text={savedProfile ? 'My Profile Saved' : 'New Student'}
+            variant="lime"
+            tilt
+          />
         </div>
 
         {savedProfile ? (
@@ -106,7 +91,7 @@ export function ProfilePage() {
         ) : (
           <p>
             Brew your Identi-Tea card below so your team can spot your skills
-            on the island.
+            on campus.
           </p>
         )}
       </BrutalCard>
