@@ -202,7 +202,10 @@ export async function getProjects(): Promise<Project[]> {
       const { data } = await dataClient.models.Project.list({
         authMode: 'apiKey',
       });
-      return data.map((item, idx) => ({
+      const sorted = [...data].sort((a, b) =>
+        asText(b.createdAt).localeCompare(asText(a.createdAt)),
+      );
+      return sorted.map((item, idx) => ({
         id: item.id,
         title: asText(item.title),
         description: asText(item.description),
@@ -285,10 +288,16 @@ export async function getVotes(): Promise<VoteRecord[]> {
   return readLocal<VoteRecord[]>(VOTES_KEY, []);
 }
 
-// Create a vote record for my profile (create-only model)
+// Create a vote record for my profile (one vote per profile per project)
 export async function castVote(projectId: string): Promise<VoteRecord | null> {
   const myId = getMyProfileId();
   if (!myId) return null;
+
+  const existingVotes = await getVotes();
+  const alreadyVoted = existingVotes.find(
+    (v) => v.projectId === projectId && v.profileId === myId,
+  );
+  if (alreadyVoted) return alreadyVoted;
 
   if (dataClient) {
     try {
@@ -309,11 +318,6 @@ export async function castVote(projectId: string): Promise<VoteRecord | null> {
   }
 
   const votes = readLocal<VoteRecord[]>(VOTES_KEY, []);
-  const existing = votes.find(
-    (v) => v.projectId === projectId && v.profileId === myId,
-  );
-  if (existing) return existing;
-
   const created: VoteRecord = {
     id: `vote-${Date.now()}`,
     projectId,
@@ -343,13 +347,25 @@ export async function getJoinRequests(): Promise<JoinRequestRecord[]> {
   return readLocal<JoinRequestRecord[]>(JOIN_REQUESTS_KEY, []);
 }
 
-// Create a join request for a project using my profile
+// Create a join request for a project (no requests to own project, no repeats)
 export async function sendJoinRequest(
   projectId: string,
   message: string,
 ): Promise<JoinRequestRecord | null> {
   const myId = getMyProfileId();
   if (!myId) return null;
+
+  const projects = await getProjects();
+  const target = projects.find((p) => p.id === projectId);
+  if (target && target.ownerId === myId) {
+    return null;
+  }
+
+  const existingRequests = await getJoinRequests();
+  const alreadyRequested = existingRequests.find(
+    (r) => r.projectId === projectId && r.profileId === myId,
+  );
+  if (alreadyRequested) return alreadyRequested;
 
   if (dataClient) {
     try {

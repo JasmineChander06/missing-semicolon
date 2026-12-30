@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BrutalCard } from '../components/BrutalCard';
+import { Grapevine } from '../components/Grapevine';
 import { Sticker } from '../components/Sticker';
 import { Quest } from '../data/islandData';
 import { Project, SKILLS, Skill, Student } from '../data/sample';
@@ -14,22 +15,26 @@ import {
   getMyProfile,
   getProjects,
   getQuests,
+  getStudents,
   getVotes,
   sendJoinRequest,
   toggleCompletedQuest,
 } from '../lib/api';
-import { calculateMatchPercent } from '../lib/match';
+import { formatDeadlineCountdown } from '../lib/countdown';
+import { calculateMatchPercent, getGapSkills } from '../lib/match';
 
 type DifficultyFilter = 'All' | Quest['difficulty'];
 const DIFFICULTIES: DifficultyFilter[] = ['All', 'Starter', 'Mid', 'Boss'];
 
-// The Quest Board for posting projects, Match-o-Meter, votes, and join requests
+// The Quest Board: projects, Knock Knock, Gaposaurus, Applause-o-Tron, Tick-Tock Shock
 export function QuestsPage() {
   const [myProfile, setMyProfile] = useState<Student | null>(null);
+  const [students, setStudents] = useState<Student[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [votes, setVotes] = useState<VoteRecord[]>([]);
   const [joinRequests, setJoinRequests] = useState<JoinRequestRecord[]>([]);
   const [joinMessages, setJoinMessages] = useState<Record<string, string>>({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -43,9 +48,16 @@ export function QuestsPage() {
 
   useEffect(() => {
     getMyProfile().then(setMyProfile);
+    getStudents().then(setStudents);
     getProjects().then(setProjects);
     getVotes().then(setVotes);
     getJoinRequests().then(setJoinRequests);
+  }, []);
+
+  // Update Tick-Tock Shock deadline countdowns every 30 seconds
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(id);
   }, []);
 
   function toggleRequiredSkill(skill: Skill) {
@@ -78,7 +90,12 @@ export function QuestsPage() {
     const created = await castVote(projectId);
     if (created) {
       setVotes((prev) =>
-        prev.some((v) => v.id === created.id) ? prev : [...prev, created],
+        prev.some(
+          (v) =>
+            v.projectId === created.projectId && v.profileId === created.profileId,
+        )
+          ? prev
+          : [...prev, created],
       );
     }
   }
@@ -90,7 +107,14 @@ export function QuestsPage() {
 
     const created = await sendJoinRequest(projectId, msg);
     if (created) {
-      setJoinRequests((prev) => [...prev, created]);
+      setJoinRequests((prev) =>
+        prev.some(
+          (r) =>
+            r.projectId === created.projectId && r.profileId === created.profileId,
+        )
+          ? prev
+          : [...prev, created],
+      );
       setJoinMessages((prev) => ({ ...prev, [projectId]: '' }));
     }
   }
@@ -98,6 +122,8 @@ export function QuestsPage() {
   function handleToggleQuest(id: string) {
     setCompletedIds(toggleCompletedQuest(id));
   }
+
+  const studentsById = new Map(students.map((s) => [s.id, s]));
 
   const visibleQuests =
     difficulty === 'All'
@@ -110,14 +136,16 @@ export function QuestsPage() {
 
   return (
     <div className="stack">
+      <Grapevine projects={projects} />
+
       <BrutalCard accent="purple">
         <div className="meta-row">
           <h2>The Quest Board</h2>
           <Sticker text={`${projects.length} Open Projects`} variant="lime" tilt />
         </div>
         <p>
-          Post a campus project and check your Match-o-Meter score against the
-          skills in your Identi-Tea profile.
+          Post a campus project, check your Match-o-Meter and Gaposaurus skill
+          gaps, applaud favorites, and Knock Knock to join.
         </p>
 
         {myProfile ? (
@@ -128,7 +156,7 @@ export function QuestsPage() {
         ) : (
           <div className="btn-row">
             <Sticker
-              text="Create Identi-Tea on /profile to post, vote & join!"
+              text="Create Identi-Tea on /profile to post, applaud & knock!"
               variant="pink"
             />
             <Link to="/profile" className="btn">
@@ -232,7 +260,7 @@ export function QuestsPage() {
         </BrutalCard>
       )}
 
-      {/* Project cards with Match-o-Meter, Vote, and JoinRequest */}
+      {/* Project cards */}
       <div className="grid-2">
         {projects.map((project) => {
           const mySkills = myProfile?.skills ?? [];
@@ -247,28 +275,60 @@ export function QuestsPage() {
                 ? 'match-bar-fill is-full'
                 : 'match-bar-fill';
           const isMine = myProfile?.id === project.ownerId;
-          const projectVotes = votes.filter((v) => v.projectId === project.id);
-          const hasVoted = myProfile
-            ? projectVotes.some((v) => v.profileId === myProfile.id)
-            : false;
+
+          // Deduplicate votes by profileId (one vote per profile per project)
+          const uniqueVoterIds = new Set(
+            votes.filter((v) => v.projectId === project.id).map((v) => v.profileId),
+          );
+          const voteCount = uniqueVoterIds.size;
+          const hasVoted = myProfile ? uniqueVoterIds.has(myProfile.id) : false;
+
+          // Knock Knock join requests for this project (deduplicated by profileId)
+          const seenKnockers = new Set<string>();
+          const projectKnocks = joinRequests.filter((r) => {
+            if (r.projectId !== project.id || seenKnockers.has(r.profileId)) {
+              return false;
+            }
+            seenKnockers.add(r.profileId);
+            return true;
+          });
           const hasRequested = myProfile
-            ? joinRequests.some(
-                (r) => r.projectId === project.id && r.profileId === myProfile.id,
-              )
+            ? seenKnockers.has(myProfile.id)
             : false;
+
+          // Gaposaurus: required skills not covered by owner or knockers
+          const ownerSkills = studentsById.get(project.ownerId)?.skills ?? [];
+          const knockerSkillLists = projectKnocks.map(
+            (req) => studentsById.get(req.profileId)?.skills ?? [],
+          );
+          const gapSkills = getGapSkills(
+            project.requiredSkills,
+            ownerSkills,
+            knockerSkillLists,
+          );
+
+          // Tick-Tock Shock countdown
+          const countdown = formatDeadlineCountdown(project.deadline, nowMs);
 
           return (
             <BrutalCard key={project.id} accent={project.accent}>
               <div className="meta-row">
-                <Sticker text={`Due ${project.deadline}`} variant="blue" />
+                <Sticker
+                  text={`Tick-Tock Shock: ${countdown.label}`}
+                  variant={countdown.isUrgent ? 'pink' : 'blue'}
+                />
                 {isMine ? (
                   <Sticker text="MY PROJECT" variant="lime" tilt />
                 ) : (
                   <Sticker text={`By ${project.ownerName}`} variant="pink" />
                 )}
               </div>
+
               <h3>{project.title}</h3>
               <p>{project.description}</p>
+              <p className="deadline-note">
+                <strong>Deadline:</strong> {project.deadline}
+              </p>
 
               <div className="skill-chip-list">
                 {project.requiredSkills.length === 0 ? (
@@ -288,6 +348,7 @@ export function QuestsPage() {
                 )}
               </div>
 
+              {/* Match-o-Meter */}
               <div className="match-meter">
                 <div className="match-meter-header">
                   <span>Match-o-Meter</span>
@@ -308,9 +369,29 @@ export function QuestsPage() {
                 </div>
               </div>
 
-              {myProfile && (
-                <div className="stack" style={{ gap: '10px', marginTop: '14px' }}>
-                  <div className="btn-row">
+              {/* Gaposaurus */}
+              <div className="quest-subbox">
+                <div className="quest-subbox-title">Gaposaurus (Uncovered Skills)</div>
+                {project.requiredSkills.length === 0 ? (
+                  <p className="quest-subbox-note">No required skills listed.</p>
+                ) : gapSkills.length === 0 ? (
+                  <Sticker text="All skills covered!" variant="lime" />
+                ) : (
+                  <div className="skill-chip-list">
+                    {gapSkills.map((skill) => (
+                      <span key={skill} className="skill-chip gap-chip">
+                        Needs {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Applause-o-Tron */}
+              <div className="quest-subbox">
+                <div className="meta-row" style={{ marginBottom: 0 }}>
+                  <span className="quest-subbox-title">Applause-o-Tron</span>
+                  {myProfile ? (
                     <button
                       type="button"
                       className={hasVoted ? 'btn btn-cream' : 'btn'}
@@ -318,37 +399,72 @@ export function QuestsPage() {
                       onClick={() => handleVote(project.id)}
                     >
                       {hasVoted
-                        ? `Voted (${projectVotes.length})`
-                        : `Upvote (${projectVotes.length})`}
+                        ? `Applauded (${voteCount})`
+                        : `Applaud (${voteCount})`}
                     </button>
-                    {hasRequested && <Sticker text="Join Sent!" variant="lime" />}
-                  </div>
-
-                  {!hasRequested && !isMine && (
-                    <form
-                      onSubmit={(e) => handleJoinSubmit(e, project.id)}
-                      className="btn-row"
-                    >
-                      <input
-                        className="input-field"
-                        style={{ flex: 1, minWidth: '140px' }}
-                        placeholder="Quick intro to join..."
-                        value={joinMessages[project.id] ?? ''}
-                        onChange={(e) =>
-                          setJoinMessages((prev) => ({
-                            ...prev,
-                            [project.id]: e.target.value,
-                          }))
-                        }
-                        required
-                      />
-                      <button type="submit" className="btn btn-pink">
-                        Join
-                      </button>
-                    </form>
+                  ) : (
+                    <Sticker text={`${voteCount} Applause`} variant="lime" />
                   )}
                 </div>
-              )}
+              </div>
+
+              {/* Knock Knock */}
+              <div className="quest-subbox">
+                <div className="meta-row">
+                  <span className="quest-subbox-title">
+                    Knock Knock ({projectKnocks.length})
+                  </span>
+                  {isMine && (
+                    <span className="quest-subbox-note">Your project</span>
+                  )}
+                  {!isMine && hasRequested && (
+                    <Sticker text="Knocked!" variant="lime" />
+                  )}
+                </div>
+
+                {myProfile && !isMine && !hasRequested && (
+                  <form
+                    onSubmit={(e) => handleJoinSubmit(e, project.id)}
+                    className="btn-row"
+                    style={{ marginBottom: '10px' }}
+                  >
+                    <input
+                      className="input-field"
+                      style={{ flex: 1, minWidth: '140px' }}
+                      placeholder="Quick pitch to join..."
+                      value={joinMessages[project.id] ?? ''}
+                      onChange={(e) =>
+                        setJoinMessages((prev) => ({
+                          ...prev,
+                          [project.id]: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <button type="submit" className="btn btn-pink">
+                      Knock Knock
+                    </button>
+                  </form>
+                )}
+
+                {projectKnocks.length === 0 ? (
+                  <p className="quest-subbox-note">
+                    No join requests yet. Be the first to knock!
+                  </p>
+                ) : (
+                  <ul className="knock-list">
+                    {projectKnocks.map((req) => {
+                      const knocker = studentsById.get(req.profileId);
+                      return (
+                        <li key={req.id} className="knock-item">
+                          <strong>{knocker?.name ?? 'Explorer'}:</strong>{' '}
+                          {req.message}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </BrutalCard>
           );
         })}

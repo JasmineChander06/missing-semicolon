@@ -1,29 +1,36 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BrutalCard } from '../components/BrutalCard';
+import { Grapevine } from '../components/Grapevine';
 import { IslandCollage } from '../components/IslandCollage';
 import { Sticker } from '../components/Sticker';
+import { Project } from '../data/sample';
 import {
   getCompletedQuestIds,
   getIslandZones,
+  getProjects,
   getQuests,
   getStudents,
 } from '../lib/api';
 import '../styles/island.css';
 
-// Home page featuring the whimsical brutalist Island collage and zone overview
+// Home page featuring the whimsical brutalist Island collage and The Grapevine ticker
 export function IslandPage() {
   const [studentCount, setStudentCount] = useState(8);
+  const [projects, setProjects] = useState<Project[]>([]);
   const completedCount = getCompletedQuestIds().length;
   const questCount = getQuests().length;
   const zones = getIslandZones();
 
   useEffect(() => {
     getStudents().then((students) => setStudentCount(students.length));
+    getProjects().then(setProjects);
   }, []);
 
   return (
     <div className="stack">
+      <Grapevine projects={projects} />
+
       <IslandCollage />
 
       <BrutalCard accent="cream">

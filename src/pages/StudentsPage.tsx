@@ -7,15 +7,26 @@ import { getMyProfileId, getStudents } from '../lib/api';
 
 type SkillFilter = 'All' | Skill;
 
-// Students sticker-card directory with Sherlock Skills search & filter
+// Students sticker-card directory with Sherlock Skills and Serendipity Spinner
 export function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [searchName, setSearchName] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<SkillFilter>('All');
+  const [spunStudent, setSpunStudent] = useState<Student | null>(null);
 
   useEffect(() => {
     getStudents().then(setStudents);
   }, []);
+
+  function spinRandomStudent() {
+    if (students.length === 0) return;
+    const pool =
+      students.length > 1 && spunStudent
+        ? students.filter((s) => s.id !== spunStudent.id)
+        : students;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setSpunStudent(pick);
+  }
 
   const myProfileId = getMyProfileId();
   const normalizedQuery = searchName.trim().toLowerCase();
@@ -31,6 +42,49 @@ export function StudentsPage() {
 
   return (
     <div className="stack">
+      {/* Serendipity Spinner */}
+      <BrutalCard accent="purple">
+        <div className="meta-row">
+          <h2>Serendipity Spinner</h2>
+          <Sticker text="Random Teammate" variant="lime" tilt />
+        </div>
+        <p>Feeling indecisive? Spin to reveal a random student on the island.</p>
+        <div className="btn-row">
+          <button
+            type="button"
+            className="btn btn-pink"
+            onClick={spinRandomStudent}
+            disabled={students.length === 0}
+          >
+            {spunStudent ? 'Spin Again!' : 'Reveal Random Student'}
+          </button>
+        </div>
+
+        {spunStudent && (
+          <div className="spinner-reveal">
+            <div className="meta-row">
+              <Sticker
+                text={`${spunStudent.branch} · ${spunStudent.year}`}
+                variant="blue"
+              />
+              <Sticker text="Lucky Pick!" variant="lime" tilt />
+            </div>
+            <h3>{spunStudent.name}</h3>
+            <div className="skill-chip-list">
+              {spunStudent.skills.map((skill) => (
+                <span key={skill} className="skill-chip">
+                  {skill}
+                </span>
+              ))}
+            </div>
+            <p style={{ marginBottom: 0 }}>
+              <strong>Contact:</strong> {spunStudent.contact}
+            </p>
+          </div>
+        )}
+      </BrutalCard>
+
+      {/* Sherlock Skills */}
       <BrutalCard accent="lime">
         <div className="meta-row">
           <h2>Sherlock Skills</h2>

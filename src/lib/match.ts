@@ -13,3 +13,18 @@ export function calculateMatchPercent(
   const matched = requiredSkills.filter((skill) => owned.has(skill)).length;
   return Math.round((matched / requiredSkills.length) * 100);
 }
+
+// Return required skills not yet covered by the owner or people who knocked
+export function getGapSkills(
+  requiredSkills: Skill[],
+  ownerSkills: Skill[],
+  knockerSkillLists: Skill[][],
+): Skill[] {
+  const covered = new Set<Skill>(ownerSkills);
+  for (const list of knockerSkillLists) {
+    for (const skill of list) {
+      covered.add(skill);
+    }
+  }
+  return requiredSkills.filter((skill) => !covered.has(skill));
+}

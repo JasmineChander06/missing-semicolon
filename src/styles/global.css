@@ -426,3 +426,130 @@ a {
 .skill-chip.matched {
   background-color: var(--lime);
 }
+
+/* Gaposaurus, Knock Knock, and Tick-Tock Shock sub-boxes */
+.deadline-note {
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.quest-subbox {
+  margin-top: 12px;
+  padding: 12px;
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--border);
+}
+
+.quest-subbox-title {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+}
+
+.quest-subbox-note {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+
+.gap-chip {
+  background-color: var(--pink);
+}
+
+.knock-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.knock-item {
+  font-size: 0.92rem;
+}
+
+/* The Grapevine scrolling ticker */
+.grapevine-bar {
+  display: flex;
+  align-items: stretch;
+  background-color: var(--black);
+  color: var(--cream);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.grapevine-tag {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  font-family: var(--font-sticker);
+  font-size: 0.95rem;
+  text-decoration: none;
+  background-color: var(--lime);
+  color: var(--black);
+  border-right: var(--border);
+}
+
+.grapevine-viewport {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.grapevine-track {
+  display: flex;
+  width: max-content;
+  animation: grapevine-scroll 26s linear infinite;
+}
+
+.grapevine-bar:hover .grapevine-track {
+  animation-play-state: paused;
+}
+
+.grapevine-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.grapevine-item {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.grapevine-item::after {
+  content: ' ;';
+  color: var(--lime);
+}
+
+@keyframes grapevine-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Serendipity Spinner reveal box */
+.spinner-reveal {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grapevine-track {
+    animation: none;
+  }
+
+  .grapevine-viewport {
+    overflow-x: auto;
+  }
+}
